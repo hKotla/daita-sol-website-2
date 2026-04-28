@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daita Solutions Private Limited | AI & Data Solutions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:       #060E1E;
+            --bg2:      #0A1628;
+            --bg3:      #0F2040;
+            --blue:     #2563EB;
+            --sky:      #60A5FA;
+            --white:    #FFFFFF;
+            --muted:    rgba(255,255,255,0.52);
+            --subtle:   rgba(255,255,255,0.07);
+            --border:   rgba(255,255,255,0.08);
+        }
+
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── SCROLL PROGRESS ─────────────────────── */
+        #progress-bar {
+            position: fixed; top: 0; left: 0; right: 0;
+            height: 2px; z-index: 200;
+            background: rgba(255,255,255,0.06);
+        }
+        #progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--blue), var(--sky));
+            width: 0%; transition: width 0.1s linear;
+        }
+
+        /* ── NAVBAR ──────────────────────────────── */
+        .navbar {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+            padding: 0 2rem; height: 64px;
+            display: flex; align-items: center; justify-content: space-between;
+            transition: background 0.4s;
+        }
+        .navbar.dark { background: rgba(6,14,30,0.92); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+        .logo { display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+        .logo-mark {
+            width: 34px; height: 34px; border-radius: 8px;
+            background: linear-gradient(135deg, var(--blue), var(--sky));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.88rem; color: white; flex-shrink: 0;
+        }
+        .logo-text { line-height: 1.1; }
+        .logo-name    { font-size: 0.95rem; font-weight: 800; color: white; letter-spacing: 0.06em; display: block; }
+        .logo-sub     { font-size: 0.55rem; color: rgba(255,255,255,0.38); letter-spacing: 0.15em; text-transform: uppercase; }
+        .nav-cta {
+            background: var(--blue); color: white; text-decoration: none;
+            padding: 0.5rem 1.3rem; border-radius: 8px;
+            font-size: 0.875rem; font-weight: 700;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .nav-cta:hover { background: #3B82F6; transform: translateY(-1px); }
+
+        /* ── CHAPTER NAV DOTS ────────────────────── */
+        .chapter-nav {
+            position: fixed; right: 1.75rem; top: 50%;
+            transform: translateY(-50%); z-index: 100;
+            display: flex; flex-direction: column; gap: 0.9rem;
+            align-items: center;
+        }
+        .ch-dot {
+            width: 7px; height: 7px; border-radius: 50%;
+            background: rgba(255,255,255,0.22);
+            cursor: pointer; transition: all 0.3s;
+            position: relative;
+        }
+        .ch-dot::after {
+            content: attr(data-label);
+            position: absolute; right: 1.4rem; top: 50%;
+            transform: translateY(-50%);
+            white-space: nowrap; font-size: 0.72rem; font-weight: 600;
+            color: var(--sky); letter-spacing: 0.06em; text-transform: uppercase;
+            opacity: 0; pointer-events: none; transition: opacity 0.2s;
+        }
+        .ch-dot:hover::after { opacity: 1; }
+        .ch-dot.active { background: var(--sky); transform: scale(1.6); }
+        .ch-dot:hover  { background: rgba(255,255,255,0.5); }
+
+        /* ── SHARED SECTION STYLES ───────────────── */
+        .chapter {
+            min-height: 100vh; display: flex;
+            flex-direction: column; justify-content: center;
+            padding: 7rem 0; position: relative; overflow: hidden;
+        }
+        .container { max-width: 1100px; margin: 0 auto; padding: 0 2.5rem; width: 100%; }
+        .ch-label {
+            font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em;
+            text-transform: uppercase; color: var(--sky);
+            display: flex; align-items: center; gap: 0.6rem;
+            margin-bottom: 2.5rem;
+        }
+        .ch-label::before {
+            content: ''; display: block;
+            width: 24px; height: 1.5px; background: var(--sky);
+        }
+
+        /* ── ANIMATIONS ──────────────────────────── */
+        .anim {
+            opacity: 0;
+            transition: opacity 0.85s cubic-bezier(0.16,1,0.3,1),
+                        transform 0.85s cubic-bezier(0.16,1,0.3,1);
+        }
+        .anim.in-view { opacity: 1 !important; transform: none !important; }
+
+        .from-down  { transform: translateY(48px); }
+        .from-left  { transform: translateX(-60px); }
+        .from-right { transform: translateX(60px); }
+        .from-scale { transform: scale(0.88); }
+        .from-up    { transform: translateY(-30px); }
+
+        .d1 { transition-delay: 0.10s; }
+        .d2 { transition-delay: 0.20s; }
+        .d3 { transition-delay: 0.32s; }
+        .d4 { transition-delay: 0.44s; }
+        .d5 { transition-delay: 0.56s; }
+        .d6 { transition-delay: 0.68s; }
+
+        /* ── 00 · HERO ───────────────────────────── */
+        #hero {
+            min-height: 100vh; display: flex; align-items: center;
+            position: relative; overflow: hidden; padding-top: 64px;
+        }
+
+        /* Canvas fills the hero */
+        #hero-canvas {
+            position: absolute; inset: 0;
+            width: 100%; height: 100%;
+        }
+
+        /* Vignette over canvas */
+        #hero::after {
+            content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 1;
+            background: radial-gradient(ellipse 80% 90% at 30% 50%, transparent 35%, rgba(6,14,30,0.7) 100%);
+        }
+
+        .hero-inner { position: relative; z-index: 2; max-width: 860px; }
+        .hero-eyebrow {
+            display: inline-flex; align-items: center; gap: 0.55rem;
+            font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em;
+            text-transform: uppercase; color: var(--sky); margin-bottom: 2rem;
+        }
+        .hero-eyebrow span {
+            width: 6px; height: 6px; border-radius: 50%; background: var(--sky);
+            animation: blink 2s infinite;
+        }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+        .hero-title {
+            font-size: clamp(3.2rem, 6.5vw, 5.75rem);
+            font-weight: 900; line-height: 1.05;
+            letter-spacing: -0.035em;
+        }
+        /* word-by-word reveal */
+        .word {
+            display: inline-block; opacity: 0;
+            transform: translateY(28px);
+            animation: wordIn 0.75s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        @keyframes wordIn { to { opacity: 1; transform: none; } }
+        .w1 { animation-delay: 0.6s; }
+        .w2 { animation-delay: 0.82s; }
+        .w3 { animation-delay: 1.08s; color: var(--sky); }
+        .w4 { animation-delay: 1.3s;  color: var(--sky); }
+
+        .hero-sub {
+            font-size: 1.1rem; color: var(--muted); line-height: 1.75;
+            max-width: 520px; margin-top: 1.75rem;
+            opacity: 0; animation: wordIn 0.8s 1.7s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        .hero-tagline {
+            margin-top: 1.5rem; font-size: 0.78rem; font-weight: 700;
+            letter-spacing: 0.2em; text-transform: uppercase;
+            color: rgba(255,255,255,0.3);
+            opacity: 0; animation: wordIn 0.8s 2s cubic-bezier(0.16,1,0.3,1) forwards;
+        }
+        .scroll-hint {
+            position: absolute; bottom: 2.5rem; left: 50%;
+            transform: translateX(-50%);
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+            color: rgba(255,255,255,0.28);
+            opacity: 0; animation: wordIn 0.8s 2.4s forwards;
+            z-index: 2;
+        }
+        .scroll-arrow {
+            width: 20px; height: 20px;
+            border-right: 1.5px solid rgba(255,255,255,0.25);
+            border-bottom: 1.5px solid rgba(255,255,255,0.25);
+            transform: rotate(45deg);
+            animation: bounce 2s 2.8s infinite;
+        }
+        @keyframes bounce { 0%,100%{transform:rotate(45deg) translateY(0)} 50%{transform:rotate(45deg) translateY(5px)} }
+
+        /* ── 01 · THE CHALLENGE ──────────────────── */
+        #challenge { background: var(--bg); }
+        .challenge-headline {
+            font-size: clamp(2rem, 3.8vw, 3.2rem);
+            font-weight: 900; letter-spacing: -0.03em; line-height: 1.15;
+            max-width: 680px; margin-bottom: 3.5rem;
+        }
+        .challenge-headline em { color: var(--sky); font-style: normal; }
+
+        .pain-list { display: flex; flex-direction: column; gap: 0; }
+        .pain-item {
+            display: flex; align-items: flex-start; gap: 1.5rem;
+            padding: 1.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .pain-item:first-child { border-top: 1px solid var(--border); }
+        .pain-num {
+            font-size: 0.72rem; font-weight: 700; color: var(--sky);
+            letter-spacing: 0.1em; padding-top: 0.2rem; flex-shrink: 0; width: 28px;
+        }
+        .pain-text {
+            font-size: clamp(1.05rem, 1.8vw, 1.3rem); font-weight: 600;
+            color: rgba(255,255,255,0.82); line-height: 1.45;
+        }
+        .pain-text em { color: white; font-style: normal; }
+
+        /* ── 02 · OUR ANSWER ─────────────────────── */
+        #answer { background: var(--bg2); }
+        .answer-grid {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 5rem; align-items: center;
+        }
+        .answer-img {
+            border-radius: 18px; overflow: hidden;
+            aspect-ratio: 4/5; position: relative;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+        }
+        .answer-img img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.75) saturate(0.7); }
+        .answer-img-badge {
+            position: absolute; bottom: 1.5rem; left: 1.5rem;
+            background: rgba(6,14,30,0.82); backdrop-filter: blur(12px);
+            border: 1px solid var(--border); border-radius: 10px;
+            padding: 0.85rem 1.2rem;
+        }
+        .badge-city  { font-size: 1rem; font-weight: 800; color: white; }
+        .badge-label { font-size: 0.65rem; color: rgba(255,255,255,0.45); letter-spacing: 0.1em; text-transform: uppercase; margin-top: 0.15rem; }
+
+        .answer-content { }
+        .answer-headline {
+            font-size: clamp(2rem, 3.2vw, 2.75rem);
+            font-weight: 900; letter-spacing: -0.03em; line-height: 1.15;
+            margin-bottom: 1.5rem;
+        }
+        .answer-headline em { color: var(--sky); font-style: normal; }
+        .answer-body {
+            font-size: 1rem; color: var(--muted); line-height: 1.8;
+        }
+        .answer-body p + p { margin-top: 1rem; }
+
+        /* DAITA acronym */
+        .daita-acronym {
+            margin-top: 2.5rem; display: flex; flex-direction: column; gap: 0.5rem;
+        }
+        .daita-row {
+            display: flex; align-items: baseline; gap: 1rem;
+        }
+        .daita-letter {
+            font-size: 1.5rem; font-weight: 900; color: var(--blue);
+            width: 28px; flex-shrink: 0; line-height: 1;
+        }
+        .daita-word {
+            font-size: 0.875rem; font-weight: 600; color: rgba(255,255,255,0.65);
+            letter-spacing: 0.04em;
+        }
+
+        /* ── 03 · SERVICES ───────────────────────── */
+        #services { background: var(--bg); }
+        .services-header { margin-bottom: 4rem; }
+        .services-list { display: flex; flex-direction: column; gap: 1px; }
+
+        .service-row {
+            display: grid; grid-template-columns: 80px 1fr auto;
+            align-items: center; gap: 2rem;
+            padding: 2.25rem 0; border-bottom: 1px solid var(--border);
+            cursor: default; transition: background 0.25s;
+            border-radius: 12px;
+        }
+        .service-row:first-child { border-top: 1px solid var(--border); }
+        .service-row:hover { background: rgba(255,255,255,0.025); padding-left: 1rem; padding-right: 1rem; }
+
+        .svc-num {
+            font-size: 0.72rem; font-weight: 700; color: var(--blue);
+            letter-spacing: 0.12em; text-align: right;
+        }
+        .svc-body { }
+        .svc-title { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.4rem; }
+        .svc-desc  { font-size: 0.9rem; color: var(--muted); line-height: 1.65; max-width: 580px; }
+        .svc-icon  { font-size: 2rem; opacity: 0.7; transition: opacity 0.25s, transform 0.25s; }
+        .service-row:hover .svc-icon { opacity: 1; transform: scale(1.15); }
+        .service-row:hover .svc-title { color: var(--sky); }
+
+        /* ── 04 · NUMBERS ────────────────────────── */
+        #numbers {
+            background: var(--bg3);
+            position: relative; overflow: hidden;
+        }
+        #numbers::before {
+            content: ''; position: absolute; inset: 0;
+            background:
+                radial-gradient(ellipse 50% 70% at 80% 50%, rgba(37,99,235,0.1) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 50% at 20% 50%, rgba(96,165,250,0.06) 0%, transparent 70%);
+        }
+        .numbers-inner { position: relative; z-index: 1; }
+        .numbers-top { margin-bottom: 4rem; }
+        .numbers-headline {
+            font-size: clamp(2.2rem, 4vw, 3.5rem);
+            font-weight: 900; letter-spacing: -0.03em; line-height: 1.1;
+        }
+        .numbers-headline span { color: var(--sky); }
+
+        .numbers-grid {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 0;
+            border: 1px solid var(--border); border-radius: 16px;
+            overflow: hidden;
+        }
+        .num-item {
+            padding: 2.5rem 2rem;
+            border-right: 1px solid var(--border);
+            text-align: center;
+        }
+        .num-item:last-child { border-right: none; }
+        .num-val {
+            font-size: clamp(3rem, 5vw, 4.5rem); font-weight: 900;
+            letter-spacing: -0.04em; line-height: 1; color: white;
+        }
+        .num-val em { color: var(--sky); font-style: normal; }
+        .num-lbl { font-size: 0.82rem; color: var(--muted); margin-top: 0.5rem; font-weight: 500; }
+
+        /* ── 05 · TESTIMONIALS ───────────────────── */
+        #testimonials { background: var(--bg2); }
+        .t-intro {
+            display: grid; grid-template-columns: 1fr 1fr;
+            gap: 5rem; align-items: start; margin-bottom: 4rem;
+        }
+        .t-headline {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 900; letter-spacing: -0.03em; line-height: 1.15;
+        }
+        .t-headline span { color: var(--sky); }
+        .t-subtext { font-size: 1rem; color: var(--muted); line-height: 1.75; padding-top: 0.5rem; }
+
+        .t-cards { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+        .t-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 14px; padding: 1.75rem;
+            display: flex; flex-direction: column; gap: 1.25rem;
+            transition: background 0.25s, border-color 0.25s, transform 0.3s;
+        }
+        .t-card:hover {
+            background: rgba(255,255,255,0.07);
+            border-color: rgba(96,165,250,0.2);
+            transform: translateY(-4px);
+        }
+        .t-stars { color: #F59E0B; font-size: 0.82rem; letter-spacing: 0.1em; }
+        .t-quote { font-size: 0.9rem; color: rgba(255,255,255,0.72); line-height: 1.75; flex: 1; }
+        .t-quote::before { content: '"'; } .t-quote::after { content: '"'; }
+        .t-divider { height: 1px; background: var(--border); }
+        .t-author { display: flex; align-items: center; gap: 0.8rem; }
+        .t-avatar {
+            width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0;
+            background: linear-gradient(135deg, var(--blue), #1B3A6B);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.78rem; font-weight: 700; color: white;
+        }
+        .t-name  { font-size: 0.875rem; font-weight: 700; color: white; }
+        .t-role  { font-size: 0.75rem; color: rgba(255,255,255,0.42); margin-top: 0.1rem; }
+
+        /* ── 06 · CONTACT ────────────────────────── */
+        #contact { background: var(--bg); }
+        .contact-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; align-items: start; }
+        .contact-headline {
+            font-size: clamp(2rem, 3.5vw, 3rem);
+            font-weight: 900; letter-spacing: -0.03em; line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+        .contact-headline span { color: var(--sky); }
+        .contact-body { font-size: 0.95rem; color: var(--muted); line-height: 1.75; margin-bottom: 2.5rem; }
+        .contact-list { display: flex; flex-direction: column; gap: 1.1rem; }
+        .contact-row { display: flex; align-items: center; gap: 1rem; }
+        .c-icon {
+            width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0;
+            background: var(--subtle); border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; font-size: 1rem;
+        }
+        .c-label { font-size: 0.7rem; color: rgba(255,255,255,0.35); font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; }
+        .c-val   { font-size: 0.9rem; color: rgba(255,255,255,0.8); font-weight: 600; margin-top: 0.1rem; }
+
+        .form-wrap { }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: rgba(255,255,255,0.55); margin-bottom: 0.4rem; letter-spacing: 0.04em; }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%; padding: 0.8rem 1rem;
+            background: rgba(255,255,255,0.05);
+            border: 1.5px solid var(--border); border-radius: 10px;
+            color: white; font-family: inherit; font-size: 0.875rem;
+            outline: none; transition: border-color 0.2s, background 0.2s;
+            appearance: none;
+        }
+        .form-group input::placeholder,
+        .form-group textarea::placeholder { color: rgba(255,255,255,0.22); }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--blue); background: rgba(37,99,235,0.06);
+        }
+        .form-group select option { background: #0A1628; }
+        .form-group textarea { resize: vertical; min-height: 100px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .form-submit {
+            width: 100%; background: var(--blue); color: white;
+            border: none; padding: 0.95rem; border-radius: 10px;
+            font-family: inherit; font-size: 0.92rem; font-weight: 700;
+            cursor: pointer; letter-spacing: 0.01em;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .form-submit:hover { background: #3B82F6; transform: translateY(-1px); }
+
+        /* ── FOOTER ──────────────────────────────── */
+        footer {
+            background: #030810; padding: 3rem 0 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+        .footer-inner {
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 1.5rem;
+        }
+        .footer-tagline { font-size: 0.78rem; color: rgba(255,255,255,0.3); letter-spacing: 0.1em; }
+        .footer-links { display: flex; gap: 1.5rem; list-style: none; }
+        .footer-links a { font-size: 0.8rem; color: rgba(255,255,255,0.38); text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: white; }
+        .footer-copy { font-size: 0.75rem; color: rgba(255,255,255,0.22); }
+
+        /* ── RESPONSIVE ──────────────────────────── */
+        @media (max-width: 900px) {
+            .answer-grid, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+            .t-intro { grid-template-columns: 1fr; gap: 1.5rem; }
+            .t-cards { grid-template-columns: 1fr 1fr; }
+            .numbers-grid { grid-template-columns: 1fr 1fr; }
+            .num-item:nth-child(2) { border-right: none; }
+            .num-item:nth-child(3),
+            .num-item:nth-child(4) { border-top: 1px solid var(--border); }
+            .chapter-nav { display: none; }
+        }
+        @media (max-width: 600px) {
+            .hero-title { font-size: 2.8rem; }
+            .t-cards { grid-template-columns: 1fr; }
+            .numbers-grid { grid-template-columns: 1fr 1fr; }
+            .service-row { grid-template-columns: 48px 1fr; }
+            .svc-icon { display: none; }
+            .form-row-2 { grid-template-columns: 1fr; }
+            .footer-inner { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ── SCROLL PROGRESS ───────────────────────────────────── -->
+<div id="progress-bar"><div id="progress-fill"></div></div>
+
+<!-- ── NAVBAR ────────────────────────────────────────────── -->
+<nav class="navbar" id="navbar">
+    <a href="#" class="logo">
+        <div class="logo-mark">DS</div>
+        <div class="logo-text">
+            <span class="logo-name">DAITA SOLUTIONS</span>
+            <span class="logo-sub">Private Limited</span>
+        </div>
+    </a>
+    <a href="#contact" class="nav-cta">Get in Touch</a>
+</nav>
+
+<!-- ── CHAPTER NAV ───────────────────────────────────────── -->
+<nav class="chapter-nav" id="chapter-nav">
+    <div class="ch-dot active" data-chapter="hero"        data-label="Intro"></div>
+    <div class="ch-dot"       data-chapter="challenge"    data-label="The Challenge"></div>
+    <div class="ch-dot"       data-chapter="answer"       data-label="Our Answer"></div>
+    <div class="ch-dot"       data-chapter="services"     data-label="Services"></div>
+    <div class="ch-dot"       data-chapter="numbers"      data-label="Numbers"></div>
+    <div class="ch-dot"       data-chapter="testimonials" data-label="Clients"></div>
+    <div class="ch-dot"       data-chapter="contact"      data-label="Contact"></div>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 00 · HERO — Interactive node network                  -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="hero">
+    <canvas id="hero-canvas"></canvas>
+
+    <div class="container">
+        <div class="hero-inner">
+            <p class="hero-eyebrow">
+                <span></span>
+                Melbourne, Australia &nbsp;·&nbsp; Data · AI · Testing · Analytics
+            </p>
+            <h1 class="hero-title">
+                <span class="word w1">Engineering</span>&nbsp;<span class="word w2">Intelligence.</span><br>
+                <span class="word w3">Empowering</span>&nbsp;<span class="word w4">Decisions.</span>
+            </h1>
+            <p class="hero-sub">
+                We help businesses move from manual, slow, and data-poor — to autonomous, intelligent, and outcome-driven. One AI agent at a time.
+            </p>
+            <p class="hero-tagline">Daita Solutions Private Limited</p>
+        </div>
+    </div>
+    <div class="scroll-hint">
+        <span>Scroll to explore</span>
+        <div class="scroll-arrow"></div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 01 · THE CHALLENGE                                    -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="challenge" class="chapter">
+    <div class="container">
+        <p class="ch-label anim from-down">01 · The Challenge</p>
+        <h2 class="challenge-headline anim from-down d1">
+            The gap between your data<br>
+            and your decisions is<br>
+            <em>costing you every day.</em>
+        </h2>
+        <div class="pain-list">
+            <div class="pain-item anim from-down d2">
+                <span class="pain-num">01</span>
+                <p class="pain-text">Teams spend hours every week on <em>repetitive tasks</em> that AI agents can handle autonomously.</p>
+            </div>
+            <div class="pain-item anim from-down d3">
+                <span class="pain-num">02</span>
+                <p class="pain-text">Decisions slow when <em>data sits in silos</em> — inaccessible, unstructured, and impossible to act on quickly.</p>
+            </div>
+            <div class="pain-item anim from-down d4">
+                <span class="pain-num">03</span>
+                <p class="pain-text">Most businesses know <em>AI can help</em> — but don't know where to start, or how to make it actually work.</p>
+            </div>
+            <div class="pain-item anim from-down d5">
+                <span class="pain-num">04</span>
+                <p class="pain-text">AI systems go live without proper <em>testing or validation</em> — creating risk, not reducing it.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 02 · OUR ANSWER                                       -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="answer" class="chapter">
+    <div class="container">
+        <div class="answer-grid">
+            <div class="answer-img anim from-left">
+                <img src="https://images.unsplash.com/photo-1514395462725-fb4566210144?auto=format&fit=crop&w=900&q=80"
+                     alt="Melbourne skyline at night">
+                <div class="answer-img-badge">
+                    <div class="badge-city">Melbourne, Australia</div>
+                    <div class="badge-label">Our Home Base</div>
+                </div>
+            </div>
+            <div class="answer-content">
+                <p class="ch-label anim from-down">02 · Our Answer</p>
+                <h2 class="answer-headline anim from-down d1">
+                    We build AI that works <em>inside</em> your business — not alongside it.
+                </h2>
+                <div class="answer-body anim from-down d2">
+                    <p>Daita Solutions is a specialist AI and data consultancy based in Melbourne. We partner with businesses to close the gap between their data and their decisions — using AI agents, intelligent analytics, and rigorous testing.</p>
+                    <p>The name says it all: a blend of <strong style="color:white">Data</strong> and <strong style="color:white">AI</strong>, and an acronym for our four practice areas.</p>
+                </div>
+                <div class="daita-acronym anim from-down d3">
+                    <div class="daita-row">
+                        <span class="daita-letter">D</span>
+                        <span class="daita-word">Data — structured, accessible, reliable</span>
+                    </div>
+                    <div class="daita-row">
+                        <span class="daita-letter">A</span>
+                        <span class="daita-word">AI — agents and intelligent automation</span>
+                    </div>
+                    <div class="daita-row">
+                        <span class="daita-letter">I</span>
+                        <span class="daita-word">Intelligence — insights that drive decisions</span>
+                    </div>
+                    <div class="daita-row">
+                        <span class="daita-letter">T</span>
+                        <span class="daita-word">Testing — validated, trustworthy AI systems</span>
+                    </div>
+                    <div class="daita-row">
+                        <span class="daita-letter">A</span>
+                        <span class="daita-word">Analytics — clarity from complexity</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 03 · SERVICES                                         -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="services" class="chapter">
+    <div class="container">
+        <div class="services-header">
+            <p class="ch-label anim from-down">03 · What We Do</p>
+            <h2 class="anim from-down d1" style="font-size:clamp(2rem,3.5vw,3rem);font-weight:900;letter-spacing:-0.03em;line-height:1.15;">
+                Four capabilities.<br>
+                <span style="color:var(--sky);">One partner.</span>
+            </h2>
+        </div>
+        <div class="services-list">
+
+            <div class="service-row anim from-down d1">
+                <span class="svc-num">01</span>
+                <div class="svc-body">
+                    <h3 class="svc-title">Agentic AI Solutions</h3>
+                    <p class="svc-desc">Purpose-built AI agents that plug into your existing workflows — handling tasks autonomously so your team spends less time on process and more time on impact.</p>
+                </div>
+                <span class="svc-icon">🤖</span>
+            </div>
+
+            <div class="service-row anim from-down d2">
+                <span class="svc-num">02</span>
+                <div class="svc-body">
+                    <h3 class="svc-title">AI Consulting</h3>
+                    <p class="svc-desc">Strategic advisory, readiness assessments, and AI roadmaps that cut through hype and deliver genuine ROI — tailored to where your business actually is.</p>
+                </div>
+                <span class="svc-icon">🧭</span>
+            </div>
+
+            <div class="service-row anim from-down d3">
+                <span class="svc-num">03</span>
+                <div class="svc-body">
+                    <h3 class="svc-title">AI Testing &amp; QA</h3>
+                    <p class="svc-desc">End-to-end testing of AI systems, models, and tools — plus using AI to accelerate software and mobile app QA cycles. Rigorous, repeatable, trustworthy.</p>
+                </div>
+                <span class="svc-icon">🔍</span>
+            </div>
+
+            <div class="service-row anim from-down d4">
+                <span class="svc-num">04</span>
+                <div class="svc-body">
+                    <h3 class="svc-title">Business Intelligence</h3>
+                    <p class="svc-desc">Interactive dashboards, analytics platforms, and reporting systems that turn complex data into clear, actionable insight for the people who need it most.</p>
+                </div>
+                <span class="svc-icon">📊</span>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 04 · BY THE NUMBERS                                   -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="numbers" class="chapter">
+    <div class="container numbers-inner">
+        <div class="numbers-top">
+            <p class="ch-label anim from-down" style="color:var(--sky);">04 · By the Numbers</p>
+            <h2 class="numbers-headline anim from-down d1">
+                Proof is in<br><span>the numbers.</span>
+            </h2>
+        </div>
+        <div class="numbers-grid anim from-scale d2">
+            <div class="num-item">
+                <div class="num-val"><span class="counter" data-target="50">0</span><em>+</em></div>
+                <div class="num-lbl">Projects Delivered</div>
+            </div>
+            <div class="num-item">
+                <div class="num-val"><span class="counter" data-target="30">0</span><em>+</em></div>
+                <div class="num-lbl">Enterprise Clients</div>
+            </div>
+            <div class="num-item">
+                <div class="num-val"><span class="counter" data-target="4">0</span></div>
+                <div class="num-lbl">Core Practice Areas</div>
+            </div>
+            <div class="num-item">
+                <div class="num-val"><span class="counter" data-target="90">0</span><em>%</em></div>
+                <div class="num-lbl">Client Satisfaction</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 05 · TESTIMONIALS                                     -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="testimonials" class="chapter">
+    <div class="container">
+        <div class="t-intro">
+            <div>
+                <p class="ch-label anim from-down">05 · Clients</p>
+                <h2 class="t-headline anim from-down d1">
+                    Trusted by<br><span>forward-thinking</span><br>teams.
+                </h2>
+            </div>
+            <p class="t-subtext anim from-down d2" style="padding-top:2.5rem;">
+                Hear from organisations across Australia and beyond that have made AI and data genuinely work for them — with Daita Solutions in their corner.
+            </p>
+        </div>
+        <div class="t-cards">
+
+            <div class="t-card anim from-down d1">
+                <div class="t-stars">★★★★★</div>
+                <p class="t-quote">Daita Solutions transformed how we think about our data. Their ML pipeline cut reporting time by 70% and surfaced insights we didn't even know to look for.</p>
+                <div class="t-divider"></div>
+                <div class="t-author">
+                    <div class="t-avatar">SC</div>
+                    <div>
+                        <div class="t-name">Sarah Callahan</div>
+                        <div class="t-role">Head of Analytics · Financial Services, Australia</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-card anim from-down d2">
+                <div class="t-stars">★★★★★</div>
+                <p class="t-quote">Their AI testing framework was a game-changer. We validated our models rigorously before go-live, which gave the board the confidence to move quickly.</p>
+                <div class="t-divider"></div>
+                <div class="t-author">
+                    <div class="t-avatar">RM</div>
+                    <div>
+                        <div class="t-name">Rohan Mehta</div>
+                        <div class="t-role">CTO · SaaS Product Company, India</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="t-card anim from-down d3">
+                <div class="t-stars">★★★★★</div>
+                <p class="t-quote">The consulting engagement gave us a clear AI roadmap. Daita Solutions were honest about what would work — not just what we wanted to hear. Refreshing.</p>
+                <div class="t-divider"></div>
+                <div class="t-author">
+                    <div class="t-avatar">MW</div>
+                    <div>
+                        <div class="t-name">Marcus Webb</div>
+                        <div class="t-role">VP Operations · Logistics Group, UK</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════════════════════════════════════════════ -->
+<!-- 06 · CONTACT                                          -->
+<!-- ══════════════════════════════════════════════════════ -->
+<section id="contact" class="chapter">
+    <div class="container">
+        <div class="contact-grid">
+            <div>
+                <p class="ch-label anim from-down">06 · Get in Touch</p>
+                <h2 class="contact-headline anim from-down d1">
+                    Let's start a<br><span>conversation.</span>
+                </h2>
+                <p class="contact-body anim from-down d2">
+                    Whether you have a clear brief or just a problem worth solving, we'd love to hear from you. We typically respond within one business day.
+                </p>
+                <div class="contact-list anim from-down d3">
+                    <div class="contact-row">
+                        <div class="c-icon">📧</div>
+                        <div>
+                            <div class="c-label">Email</div>
+                            <div class="c-val">hello@daitasolutions.com.au</div>
+                        </div>
+                    </div>
+                    <div class="contact-row">
+                        <div class="c-icon">📍</div>
+                        <div>
+                            <div class="c-label">Location</div>
+                            <div class="c-val">Melbourne, Victoria, Australia</div>
+                        </div>
+                    </div>
+                    <div class="contact-row">
+                        <div class="c-icon">🌐</div>
+                        <div>
+                            <div class="c-label">Delivery</div>
+                            <div class="c-val">Remote &amp; On-site · Global</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-wrap anim from-right d1">
+                <form onsubmit="handleSubmit(event)">
+                    <div class="form-row-2">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <input type="text" placeholder="John" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" placeholder="Smith" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Work Email</label>
+                        <input type="email" placeholder="john@company.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Company</label>
+                        <input type="text" placeholder="Your company name">
+                    </div>
+                    <div class="form-group">
+                        <label>Service of Interest</label>
+                        <select>
+                            <option value="">Select a service…</option>
+                            <option>Agentic AI Solutions</option>
+                            <option>AI Consulting</option>
+                            <option>AI Testing &amp; QA</option>
+                            <option>Business Intelligence</option>
+                            <option>Not sure yet</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tell us about your challenge</label>
+                        <textarea placeholder="What problem are you trying to solve? What does success look like?"></textarea>
+                    </div>
+                    <button type="submit" class="form-submit">Send Message →</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── FOOTER ─────────────────────────────────────────────── -->
+<footer>
+    <div class="container">
+        <div class="footer-inner">
+            <a href="#" class="logo">
+                <div class="logo-mark">DS</div>
+                <div class="logo-text">
+                    <span class="logo-name">DAITA SOLUTIONS</span>
+                    <span class="logo-sub">Private Limited</span>
+                </div>
+            </a>
+            <ul class="footer-links">
+                <li><a href="#services">Services</a></li>
+                <li><a href="#answer">About</a></li>
+                <li><a href="#testimonials">Clients</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <p class="footer-copy">© 2025 Daita Solutions Private Limited · Melbourne, Australia</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   INTERACTIVE NODE NETWORK CANVAS (hero background)
+   ══════════════════════════════════════════════════════════ */
+(function() {
+    const canvas = document.getElementById('hero-canvas');
+    const ctx    = canvas.getContext('2d');
+    const mouse  = { x: null, y: null };
+    let   W, H, nodes, packets, animId;
+
+    const CFG = {
+        nodeCount:    88,
+        nodeMobile:   42,
+        maxDist:      155,
+        mouseRadius:  210,
+        repelForce:   0.14,
+        damping:      0.985,
+        packetChance: 0.006,
+        packetSpeed:  0.013,
+        agentRatio:   0.12,
+    };
+
+    function resize() {
+        W = canvas.width  = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+    }
+
+    class Node {
+        constructor() {
+            this.x  = Math.random() * W;
+            this.y  = Math.random() * H;
+            const spd = 0.25 + Math.random() * 0.45;
+            const ang = Math.random() * Math.PI * 2;
+            this.vx = Math.cos(ang) * spd;
+            this.vy = Math.sin(ang) * spd;
+            this.isAgent = Math.random() < CFG.agentRatio;
+            this.r = this.isAgent ? (2.5 + Math.random() * 2) : (1.2 + Math.random() * 1.4);
+            this.baseOpacity = this.isAgent ? 0.75 + Math.random() * 0.25
+                                            : 0.25 + Math.random() * 0.35;
+        }
+        update() {
+            if (mouse.x !== null) {
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const d2 = dx * dx + dy * dy;
+                const r2 = CFG.mouseRadius * CFG.mouseRadius;
+                if (d2 < r2 && d2 > 0.01) {
+                    const d     = Math.sqrt(d2);
+                    const force = CFG.repelForce * (1 - d / CFG.mouseRadius);
+                    this.vx += (dx / d) * force;
+                    this.vy += (dy / d) * force;
+                }
+            }
+            this.vx *= CFG.damping;
+            this.vy *= CFG.damping;
+            this.x  += this.vx;
+            this.y  += this.vy;
+            if (this.x < 0) { this.x = 0; this.vx *= -1; }
+            if (this.x > W) { this.x = W; this.vx *= -1; }
+            if (this.y < 0) { this.y = 0; this.vy *= -1; }
+            if (this.y > H) { this.y = H; this.vy *= -1; }
+        }
+        draw(glow) {
+            const r = this.r + glow * 3;
+            const o = Math.min(1, this.baseOpacity + glow * 0.5);
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
+            if (this.isAgent) {
+                ctx.fillStyle = `rgba(96,165,250,${o})`;
+                ctx.fill();
+                if (glow > 0.1) {
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, r + 4, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(37,99,235,${glow * 0.25})`;
+                    ctx.fill();
+                }
+            } else {
+                ctx.fillStyle = `rgba(255,255,255,${o})`;
+                ctx.fill();
+            }
+        }
+    }
+
+    class Packet {
+        constructor(a, b) {
+            this.a = a; this.b = b;
+            this.t = 0;
+            this.speed = CFG.packetSpeed + Math.random() * 0.008;
+        }
+        update() { this.t += this.speed; return this.t < 1; }
+        draw() {
+            const x = this.a.x + (this.b.x - this.a.x) * this.t;
+            const y = this.a.y + (this.b.y - this.a.y) * this.t;
+            ctx.beginPath();
+            ctx.arc(x, y, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(96,165,250,0.95)';
+            ctx.fill();
+            const tx = this.a.x + (this.b.x - this.a.x) * Math.max(0, this.t - 0.08);
+            const ty = this.a.y + (this.b.y - this.a.y) * Math.max(0, this.t - 0.08);
+            ctx.beginPath();
+            ctx.moveTo(tx, ty); ctx.lineTo(x, y);
+            ctx.strokeStyle = 'rgba(96,165,250,0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+        }
+    }
+
+    function init() {
+        resize();
+        const count = W < 700 ? CFG.nodeMobile : CFG.nodeCount;
+        nodes   = Array.from({ length: count }, () => new Node());
+        packets = [];
+    }
+
+    function mouseGlow(node) {
+        if (mouse.x === null) return 0;
+        const dx = node.x - mouse.x, dy = node.y - mouse.y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        return d < CFG.mouseRadius ? Math.pow(1 - d / CFG.mouseRadius, 2) : 0;
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+                const dx = nodes[i].x - nodes[j].x;
+                const dy = nodes[i].y - nodes[j].y;
+                const d  = Math.sqrt(dx*dx + dy*dy);
+                if (d < CFG.maxDist) {
+                    const alpha = (1 - d / CFG.maxDist) * 0.28;
+                    ctx.beginPath();
+                    ctx.moveTo(nodes[i].x, nodes[i].y);
+                    ctx.lineTo(nodes[j].x, nodes[j].y);
+                    ctx.strokeStyle = `rgba(37,99,235,${alpha})`;
+                    ctx.lineWidth = 0.75;
+                    ctx.stroke();
+                    if (Math.random() < CFG.packetChance) {
+                        packets.push(new Packet(nodes[i], nodes[j]));
+                    }
+                }
+            }
+        }
+
+        packets = packets.filter(p => { const alive = p.update(); p.draw(); return alive; });
+        nodes.forEach(n => { n.update(); n.draw(mouseGlow(n)); });
+
+        animId = requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+    window.addEventListener('mouseleave', () => { mouse.x = null; mouse.y = null; });
+    window.addEventListener('touchmove', e => {
+        const t = e.touches[0];
+        mouse.x = t.clientX; mouse.y = t.clientY;
+    }, { passive: true });
+    window.addEventListener('touchend', () => { mouse.x = null; mouse.y = null; });
+
+    canvas.addEventListener('click', e => {
+        const cx = e.clientX, cy = e.clientY;
+        nodes.forEach(n => {
+            const dx = n.x - cx, dy = n.y - cy;
+            const d  = Math.sqrt(dx*dx + dy*dy);
+            if (d < 200 && d > 0.01) {
+                const force = (200 - d) / 200 * 2.5;
+                n.vx += (dx / d) * force;
+                n.vy += (dy / d) * force;
+            }
+        });
+    });
+
+    window.addEventListener('resize', () => {
+        cancelAnimationFrame(animId);
+        init();
+        draw();
+    });
+
+    init();
+    draw();
+})();
+
+/* ══════════════════════════════════════════════════════════
+   PAGE INTERACTIONS
+   ══════════════════════════════════════════════════════════ */
+
+/* Scroll progress bar */
+const fill = document.getElementById('progress-fill');
+function updateProgress() {
+    const h = document.documentElement;
+    const pct = (h.scrollTop || document.body.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+    fill.style.width = pct + '%';
+}
+
+/* Navbar dark on scroll */
+const nav = document.getElementById('navbar');
+function updateNav() {
+    nav.classList.toggle('dark', (document.documentElement.scrollTop || document.body.scrollTop) > 60);
+}
+
+/* Chapter dot highlighting */
+const sections = ['hero','challenge','answer','services','numbers','testimonials','contact'];
+const dots = document.querySelectorAll('.ch-dot');
+function updateChapter() {
+    const scrollY = window.scrollY + window.innerHeight * 0.4;
+    let current = sections[0];
+    sections.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= scrollY) current = id;
+    });
+    dots.forEach(d => d.classList.toggle('active', d.dataset.chapter === current));
+}
+
+/* Chapter dot click → smooth scroll */
+dots.forEach(d => {
+    d.addEventListener('click', () => {
+        const el = document.getElementById(d.dataset.chapter);
+        if (el) el.scrollIntoView({ behavior: 'smooth' });
+    });
+});
+
+/* Scroll-triggered animations */
+const animObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.classList.add('in-view');
+            animObs.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.1 });
+document.querySelectorAll('.anim').forEach(el => animObs.observe(el));
+
+/* Number counters */
+function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 1800;
+    const start = performance.now();
+    function step(now) {
+        const p = Math.min((now - start) / duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.floor(ease * target);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = target;
+    }
+    requestAnimationFrame(step);
+}
+const counterObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            e.target.querySelectorAll('.counter').forEach(animateCounter);
+            counterObs.unobserve(e.target);
+        }
+    });
+}, { threshold: 0.3 });
+const numGrid = document.querySelector('.numbers-grid');
+if (numGrid) counterObs.observe(numGrid);
+
+/* All scroll listeners */
+window.addEventListener('scroll', () => {
+    updateProgress(); updateNav(); updateChapter();
+}, { passive: true });
+updateNav(); updateChapter();
+
+/* Contact form */
+function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('.form-submit');
+    btn.textContent = '✓ Message sent — we\'ll be in touch!';
+    btn.style.background = '#15803d';
+    setTimeout(() => { btn.textContent = 'Send Message →'; btn.style.background = ''; e.target.reset(); }, 4000);
+}
+</script>
+
+</body>
+</html>
